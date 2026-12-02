@@ -12,6 +12,7 @@ class CartScreen extends StatefulWidget {
 class _CartScreenState extends State<CartScreen> {
   final _idController = TextEditingController();
   final state = AppState.instance;
+  bool _placing = false;
 
   @override
   void dispose() {
@@ -19,7 +20,7 @@ class _CartScreenState extends State<CartScreen> {
     super.dispose();
   }
 
-  void _place() {
+  Future<void> _place() async {
     final id = _idController.text.trim();
     final valid = RegExp(r'^\d{6,10}$').hasMatch(id);
     if (!valid) {
@@ -28,9 +29,19 @@ class _CartScreenState extends State<CartScreen> {
       );
       return;
     }
-    state.placeOrder(id);
-    Navigator.pushReplacement(
-        context, MaterialPageRoute(builder: (_) => const OrdersScreen()));
+    setState(() => _placing = true);
+    try {
+      await state.placeOrder(id);
+      if (!mounted) return;
+      Navigator.pushReplacement(
+          context, MaterialPageRoute(builder: (_) => const OrdersScreen()));
+    } catch (e) {
+      if (!mounted) return;
+      setState(() => _placing = false);
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text('Could not place order: $e')),
+      );
+    }
   }
 
   @override
@@ -84,8 +95,7 @@ class _CartScreenState extends State<CartScreen> {
                                   ),
                                   Text('${line.qty}'),
                                   IconButton(
-                                    icon:
-                                        const Icon(Icons.add_circle_outline),
+                                    icon: const Icon(Icons.add_circle_outline),
                                     onPressed: () => state.increase(line),
                                   ),
                                 ],
@@ -116,8 +126,15 @@ class _CartScreenState extends State<CartScreen> {
                         SizedBox(
                           width: double.infinity,
                           child: FilledButton(
-                            onPressed: _place,
-                            child: const Text('Place Order'),
+                            onPressed: _placing ? null : _place,
+                            child: _placing
+                                ? const SizedBox(
+                                    height: 20,
+                                    width: 20,
+                                    child: CircularProgressIndicator(
+                                        strokeWidth: 2),
+                                  )
+                                : const Text('Place Order'),
                           ),
                         ),
                       ],

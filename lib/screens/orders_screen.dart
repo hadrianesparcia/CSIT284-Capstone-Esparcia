@@ -6,6 +6,37 @@ import '../widgets/status_chip.dart';
 class OrdersScreen extends StatelessWidget {
   const OrdersScreen({super.key});
 
+  Future<void> _confirmCancel(
+      BuildContext context, AppState state, Order o) async {
+    final yes = await showDialog<bool>(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        title: const Text('Cancel order?'),
+        content: Text(
+            'Order #${o.id.substring(0, 5).toUpperCase()} will be deleted.'),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(ctx, false),
+            child: const Text('Keep'),
+          ),
+          FilledButton(
+            onPressed: () => Navigator.pop(ctx, true),
+            child: const Text('Cancel order'),
+          ),
+        ],
+      ),
+    );
+    if (yes != true) return;
+    try {
+      await state.cancelOrder(o);
+    } catch (e) {
+      if (!context.mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text('Could not cancel: $e')),
+      );
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
     final state = AppState.instance;
@@ -30,9 +61,13 @@ class OrdersScreen extends StatelessWidget {
                           Row(
                             mainAxisAlignment: MainAxisAlignment.spaceBetween,
                             children: [
-                              Text('Order #${o.id} • ID ${o.studentId}',
-                                  style:
-                                      Theme.of(context).textTheme.titleMedium),
+                              Expanded(
+                                child: Text(
+                                    'Order #${o.id.substring(0, 5).toUpperCase()} • ID ${o.studentId}',
+                                    style: Theme.of(context)
+                                        .textTheme
+                                        .titleMedium),
+                              ),
                               StatusChip(status: o.status),
                             ],
                           ),
@@ -46,12 +81,19 @@ class OrdersScreen extends StatelessWidget {
                           Text(
                               'Total: ₱${o.total.toStringAsFixed(0)} (pay on pickup)'),
                           if (o.status == OrderStatus.pending)
-                            Align(
-                              alignment: Alignment.centerRight,
-                              child: TextButton(
-                                onPressed: () => state.markReady(o),
-                                child: const Text('Mark as Ready (staff demo)'),
-                              ),
+                            Row(
+                              mainAxisAlignment: MainAxisAlignment.end,
+                              children: [
+                                TextButton(
+                                  onPressed: () =>
+                                      _confirmCancel(context, state, o),
+                                  child: const Text('Cancel order'),
+                                ),
+                                TextButton(
+                                  onPressed: () => state.markReady(o),
+                                  child: const Text('Mark as Ready (staff demo)'),
+                                ),
+                              ],
                             ),
                         ],
                       ),
