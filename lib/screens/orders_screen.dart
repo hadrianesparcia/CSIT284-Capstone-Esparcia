@@ -36,6 +36,9 @@ class OrdersScreen extends StatelessWidget {
                               StatusChip(status: o.status),
                             ],
                           ),
+                          const SizedBox(height: 2),
+                          Text('Placed at ${_time(o.placedAt)}',
+                              style: TextStyle(color: Colors.grey.shade600)),
                           const SizedBox(height: 6),
                           for (final l in o.lines)
                             Text('${l.qty}x ${l.item.name}'),
@@ -60,6 +63,7 @@ class OrdersScreen extends StatelessWidget {
     );
   }
 }
+
 String _time(DateTime d) {
   final h = d.hour % 12 == 0 ? 12 : d.hour % 12;
   final m = d.minute.toString().padLeft(2, '0');
