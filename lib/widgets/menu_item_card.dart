@@ -37,66 +37,96 @@ class MenuItemCard extends StatelessWidget {
 
   const MenuItemCard({super.key, required this.item, required this.onAdd});
 
-  /// Category icon shown when there is no photo (or it fails to load).
-  Widget _iconBox(Color color) {
+  Widget _fallback(Color color) {
     return Container(
-      width: 72,
-      height: 72,
-      decoration: BoxDecoration(
-        color: color.withValues(alpha: 0.15),
-        borderRadius: BorderRadius.circular(14),
+      color: color.withValues(alpha: 0.15),
+      child: Center(
+        child: Icon(categoryIcon(item.category), color: color, size: 52),
       ),
-      child: Icon(categoryIcon(item.category), color: color, size: 32),
     );
   }
 
   @override
   Widget build(BuildContext context) {
     final color = categoryColor(item.category);
-    return Card(
-      elevation: 1,
+    return RepaintBoundary(
+      child: Card(
+      elevation: 0,
+      clipBehavior: Clip.antiAlias,
       color: Colors.white,
-      margin: const EdgeInsets.symmetric(horizontal: 12, vertical: 5),
-      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
-      child: Padding(
-        padding: const EdgeInsets.all(10),
-        child: Row(
-          children: [
-            item.image == null
-                ? _iconBox(color)
-                : ClipRRect(
-                    borderRadius: BorderRadius.circular(14),
-                    child: Image.asset(
-                      item.image!,
-                      width: 72,
-                      height: 72,
-                      fit: BoxFit.cover,
-                      errorBuilder: (_, __, ___) => _iconBox(color),
+      margin: EdgeInsets.zero,
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Expanded(
+            child: Stack(
+              fit: StackFit.expand,
+              children: [
+                item.image == null
+                    ? _fallback(color)
+                    : Image.asset(
+                        item.image!,
+                        fit: BoxFit.cover,
+                        cacheWidth: 400,
+                        filterQuality: FilterQuality.low,
+                        gaplessPlayback: true,
+                        errorBuilder: (_, __, ___) => _fallback(color),
+                      ),
+                Positioned(
+                  top: 10,
+                  left: 10,
+                  child: Container(
+                    padding:
+                        const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+                    decoration: BoxDecoration(
+                      color: Colors.white.withValues(alpha: 0.92),
+                      borderRadius: BorderRadius.circular(20),
+                    ),
+                    child: Row(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        Icon(categoryIcon(item.category),
+                            size: 14, color: color),
+                        const SizedBox(width: 4),
+                        Text(item.category,
+                            style: TextStyle(
+                                fontSize: 12,
+                                fontWeight: FontWeight.w600,
+                                color: Colors.grey.shade800)),
+                      ],
                     ),
                   ),
-            const SizedBox(width: 14),
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(item.name,
-                      style: const TextStyle(
-                          fontSize: 16, fontWeight: FontWeight.w600)),
-                  const SizedBox(height: 2),
-                  Text(item.category,
-                      style: TextStyle(color: Colors.grey.shade600)),
-                ],
-              ),
+                ),
+              ],
             ),
-            Column(
-              crossAxisAlignment: CrossAxisAlignment.end,
+          ),
+          Padding(
+            padding: const EdgeInsets.fromLTRB(12, 10, 8, 10),
+            child: Row(
               children: [
-                Text('₱${item.price.toStringAsFixed(0)}',
-                    style: const TextStyle(
-                        fontSize: 16,
-                        fontWeight: FontWeight.bold,
-                        color: Colors.deepOrange)),
-                const SizedBox(height: 4),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        item.name,
+                        maxLines: 2,
+                        overflow: TextOverflow.ellipsis,
+                        style: const TextStyle(
+                            fontSize: 14, fontWeight: FontWeight.w600),
+                      ),
+                      const SizedBox(height: 4),
+                      Text(
+                        '₱${item.price.toStringAsFixed(0)}',
+                        style: const TextStyle(
+                            fontSize: 16,
+                            fontWeight: FontWeight.bold,
+                            color: Colors.deepOrange),
+                      ),
+                    ],
+                  ),
+                ),
                 IconButton.filled(
                   visualDensity: VisualDensity.compact,
                   icon: const Icon(Icons.add),
@@ -105,9 +135,9 @@ class MenuItemCard extends StatelessWidget {
                 ),
               ],
             ),
-          ],
-        ),
+          ),
+        ],
       ),
-    );
+    ));
   }
 }
