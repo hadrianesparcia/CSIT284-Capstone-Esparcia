@@ -37,6 +37,19 @@ class MenuItemCard extends StatelessWidget {
 
   const MenuItemCard({super.key, required this.item, required this.onAdd});
 
+  /// Category icon shown when there is no photo (or it fails to load).
+  Widget _iconBox(Color color) {
+    return Container(
+      width: 72,
+      height: 72,
+      decoration: BoxDecoration(
+        color: color.withValues(alpha: 0.15),
+        borderRadius: BorderRadius.circular(14),
+      ),
+      child: Icon(categoryIcon(item.category), color: color, size: 32),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     final color = categoryColor(item.category);
@@ -46,18 +59,21 @@ class MenuItemCard extends StatelessWidget {
       margin: const EdgeInsets.symmetric(horizontal: 12, vertical: 5),
       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
       child: Padding(
-        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+        padding: const EdgeInsets.all(10),
         child: Row(
           children: [
-            Container(
-              width: 52,
-              height: 52,
-              decoration: BoxDecoration(
-                color: color.withValues(alpha: 0.15),
-                borderRadius: BorderRadius.circular(14),
-              ),
-              child: Icon(categoryIcon(item.category), color: color, size: 28),
-            ),
+            item.image == null
+                ? _iconBox(color)
+                : ClipRRect(
+                    borderRadius: BorderRadius.circular(14),
+                    child: Image.asset(
+                      item.image!,
+                      width: 72,
+                      height: 72,
+                      fit: BoxFit.cover,
+                      errorBuilder: (_, __, ___) => _iconBox(color),
+                    ),
+                  ),
             const SizedBox(width: 14),
             Expanded(
               child: Column(
