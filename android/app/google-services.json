@@ -1,0 +1,30 @@
+{
+  "project_info": {
+    "project_number": "614149696322",
+    "firebase_url": "https://esparcia-3b10a-default-rtdb.asia-southeast1.firebasedatabase.app",
+    "project_id": "esparcia-3b10a",
+    "storage_bucket": "esparcia-3b10a.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:614149696322:android:a611bceaae1b5a3dc976db",
+        "android_client_info": {
+          "package_name": "com.example.capstone_esparcia"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyBwZ1DaLvgE8td4M93UEIpNnk3MySYenUs"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}

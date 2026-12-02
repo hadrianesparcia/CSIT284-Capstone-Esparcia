@@ -14,14 +14,17 @@ class MenuScreen extends StatefulWidget {
 
 class _MenuScreenState extends State<MenuScreen> {
   String _selected = 'All';
+  String _query = '';
 
   @override
   Widget build(BuildContext context) {
     final state = AppState.instance;
     final categories = ['All', ...dummyMenu.map((m) => m.category).toSet()];
-    final items = _selected == 'All'
-        ? dummyMenu
-        : dummyMenu.where((m) => m.category == _selected).toList();
+    final items = dummyMenu.where((m) {
+      final inCategory = _selected == 'All' || m.category == _selected;
+      final matches = m.name.toLowerCase().contains(_query.toLowerCase());
+      return inCategory && matches;
+    }).toList();
 
     return ListenableBuilder(
       listenable: state,
@@ -39,6 +42,18 @@ class _MenuScreenState extends State<MenuScreen> {
         ),
         body: Column(
           children: [
+            Padding(
+              padding: const EdgeInsets.fromLTRB(12, 10, 12, 0),
+              child: TextField(
+                decoration: const InputDecoration(
+                  hintText: 'Search food or drinks',
+                  prefixIcon: Icon(Icons.search),
+                  border: OutlineInputBorder(),
+                  isDense: true,
+                ),
+                onChanged: (v) => setState(() => _query = v),
+              ),
+            ),
             SizedBox(
               height: 56,
               child: ListView.separated(
@@ -55,21 +70,23 @@ class _MenuScreenState extends State<MenuScreen> {
               ),
             ),
             Expanded(
-              child: ListView.builder(
-                padding: const EdgeInsets.only(bottom: 12),
-                itemCount: items.length,
-                itemBuilder: (context, i) => MenuItemCard(
-                  item: items[i],
-                  onAdd: () {
-                    state.addToCart(items[i]);
-                    ScaffoldMessenger.of(context).hideCurrentSnackBar();
-                    ScaffoldMessenger.of(context).showSnackBar(SnackBar(
-                      content: Text('${items[i].name} added'),
-                      duration: const Duration(milliseconds: 800),
-                    ));
-                  },
-                ),
-              ),
+              child: items.isEmpty
+                  ? const Center(child: Text('No items found'))
+                  : ListView.builder(
+                      padding: const EdgeInsets.only(bottom: 12),
+                      itemCount: items.length,
+                      itemBuilder: (context, i) => MenuItemCard(
+                        item: items[i],
+                        onAdd: () {
+                          state.addToCart(items[i]);
+                          ScaffoldMessenger.of(context).hideCurrentSnackBar();
+                          ScaffoldMessenger.of(context).showSnackBar(SnackBar(
+                            content: Text('${items[i].name} added'),
+                            duration: const Duration(milliseconds: 800),
+                          ));
+                        },
+                      ),
+                    ),
             ),
           ],
         ),

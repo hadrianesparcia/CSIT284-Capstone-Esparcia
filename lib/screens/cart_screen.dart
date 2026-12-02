@@ -21,9 +21,10 @@ class _CartScreenState extends State<CartScreen> {
 
   void _place() {
     final id = _idController.text.trim();
-    if (id.isEmpty) {
+    final valid = RegExp(r'^\d{6,10}$').hasMatch(id);
+    if (!valid) {
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Please enter your student ID')),
+        const SnackBar(content: Text('Enter a valid student ID (6-10 digits)')),
       );
       return;
     }
@@ -37,7 +38,19 @@ class _CartScreenState extends State<CartScreen> {
     return ListenableBuilder(
       listenable: state,
       builder: (context, _) => Scaffold(
-        appBar: AppBar(title: const Text('Your Cart')),
+        appBar: AppBar(
+          title: const Text('Your Cart'),
+          actions: [
+            if (state.cart.isNotEmpty)
+              TextButton(
+                onPressed: state.clearCart,
+                child: const Text(
+                  'Clear',
+                  style: TextStyle(color: Colors.white),
+                ),
+              ),
+          ],
+        ),
         body: state.cart.isEmpty
             ? const Center(child: Text('Your cart is empty'))
             : Column(
@@ -46,23 +59,37 @@ class _CartScreenState extends State<CartScreen> {
                     child: ListView(
                       children: [
                         for (final line in state.cart)
-                          ListTile(
-                            title: Text(line.item.name),
-                            subtitle:
-                                Text('₱${line.subtotal.toStringAsFixed(0)}'),
-                            trailing: Row(
-                              mainAxisSize: MainAxisSize.min,
-                              children: [
-                                IconButton(
-                                  icon: const Icon(Icons.remove_circle_outline),
-                                  onPressed: () => state.decrease(line),
-                                ),
-                                Text('${line.qty}'),
-                                IconButton(
-                                  icon: const Icon(Icons.add_circle_outline),
-                                  onPressed: () => state.increase(line),
-                                ),
-                              ],
+                          Dismissible(
+                            key: ValueKey(line.item.id),
+                            direction: DismissDirection.endToStart,
+                            background: Container(
+                              color: Colors.red,
+                              alignment: Alignment.centerRight,
+                              padding: const EdgeInsets.only(right: 20),
+                              child:
+                                  const Icon(Icons.delete, color: Colors.white),
+                            ),
+                            onDismissed: (_) => state.removeLine(line),
+                            child: ListTile(
+                              title: Text(line.item.name),
+                              subtitle:
+                                  Text('₱${line.subtotal.toStringAsFixed(0)}'),
+                              trailing: Row(
+                                mainAxisSize: MainAxisSize.min,
+                                children: [
+                                  IconButton(
+                                    icon: const Icon(
+                                        Icons.remove_circle_outline),
+                                    onPressed: () => state.decrease(line),
+                                  ),
+                                  Text('${line.qty}'),
+                                  IconButton(
+                                    icon:
+                                        const Icon(Icons.add_circle_outline),
+                                    onPressed: () => state.increase(line),
+                                  ),
+                                ],
+                              ),
                             ),
                           ),
                       ],
@@ -74,6 +101,7 @@ class _CartScreenState extends State<CartScreen> {
                       children: [
                         TextField(
                           controller: _idController,
+                          keyboardType: TextInputType.number,
                           decoration: const InputDecoration(
                             labelText: 'Student ID',
                             border: OutlineInputBorder(),

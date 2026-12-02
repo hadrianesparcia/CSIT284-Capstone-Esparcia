@@ -35,6 +35,18 @@ class AppState extends ChangeNotifier {
     notifyListeners();
   }
 
+  /// Removes a whole line from the cart (used by swipe to remove).
+  void removeLine(CartLine line) {
+    cart.remove(line);
+    notifyListeners();
+  }
+
+  /// Empties the cart.
+  void clearCart() {
+    cart.clear();
+    notifyListeners();
+  }
+
   void placeOrder(String studentId) {
     if (cart.isEmpty) return;
     orders.insert(
